@@ -80,3 +80,40 @@
     url: https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
     dest: /usr/local/bin/yq
     mode: "0755"
+
+- name: Kubeconform archive
+  ansible.builtin.get_url:
+    url: https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz
+    checksum: "sha256:https://github.com/yannh/kubeconform/releases/latest/download/CHECKSUMS"
+    dest: /var/tmp/kubeconform-linux-amd64.tar.gz
+    mode: "0644"
+
+- name: Kubeconform
+  ansible.builtin.unarchive:
+    src: /var/tmp/kubeconform-linux-amd64.tar.gz
+    dest: /usr/local/bin
+    remote_src: true
+    include: [kubeconform]
+    creates: /usr/local/bin/kubeconform
+
+- name: Actionlint latest release
+  ansible.builtin.uri:
+    url: https://api.github.com/repos/rhysd/actionlint/releases/latest
+    return_content: true
+  register: cli_tools_actionlint_release
+  check_mode: false
+
+- name: Actionlint archive
+  ansible.builtin.get_url:
+    url: "https://github.com/rhysd/actionlint/releases/download/{{ cli_tools_actionlint_release.json.tag_name }}/actionlint_{{ cli_tools_actionlint_release.json.tag_name | regex_replace('^v', '') }}_linux_amd64.tar.gz"
+    checksum: "sha256:https://github.com/rhysd/actionlint/releases/download/{{ cli_tools_actionlint_release.json.tag_name }}/actionlint_{{ cli_tools_actionlint_release.json.tag_name | regex_replace('^v', '') }}_checksums.txt"
+    dest: "/var/tmp/actionlint-{{ cli_tools_actionlint_release.json.tag_name }}-linux-amd64.tar.gz"
+    mode: "0644"
+
+- name: Actionlint
+  ansible.builtin.unarchive:
+    src: "/var/tmp/actionlint-{{ cli_tools_actionlint_release.json.tag_name }}-linux-amd64.tar.gz"
+    dest: /usr/local/bin
+    remote_src: true
+    include: [actionlint]
+    creates: /usr/local/bin/actionlint

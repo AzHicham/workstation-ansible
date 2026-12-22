@@ -19,7 +19,7 @@ fi
 
 echo "== smoke checks"
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.bun/bin:$HOME/.krew/bin:$PATH"
-for c in zsh tmux git kubectl helm flux sops yq alacritty bat fd zoxide zed slack prek cargo-nextest claude kubectl-krew kubectl-ctx kubectl-ns kubectl-stern; do
+for c in zsh tmux git kubectl helm flux sops yq alacritty bat fd zoxide zed slack prek cargo-nextest claude kubectl-krew kubectl-ctx kubectl-ns kubectl-stern jq rg pkg-config heaptrack kubeconform actionlint maturin ty fpp; do
   command -v "$c" >/dev/null || { echo "missing: $c" >&2; exit 1; }
 done
 rustc --version
@@ -27,4 +27,8 @@ uv --version
 bun --version
 test "$(readlink /etc/systemd/system/tmp.mount)" = /dev/null
 fc-list | grep -q 'MesloLGS NF'
+python3 -m venv /tmp/venv-check
+pkg-config --exists openssl
+test -z "$(kubectl config get-contexts -o name)"
+test -f ~/.aws/config
 echo "OK"

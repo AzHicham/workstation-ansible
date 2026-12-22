@@ -32,3 +32,22 @@
   loop:
     - { name: bat, src: /usr/bin/batcat }
     - { name: fd, src: /usr/bin/fdfind }
+
+- name: AWS and kube directories
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/{{ item }}"
+    state: directory
+    mode: "0700"
+  loop: [.aws, .kube]
+
+- name: Empty AWS and kube configs, only if you have none
+  ansible.builtin.copy:
+    content: "{{ item.content }}"
+    dest: "{{ ansible_facts['user_dir'] }}/{{ item.dest }}"
+    mode: "0600"
+    force: false
+  loop:
+    - { dest: .aws/config, content: "# Add profiles with: aws configure sso\n" }
+    - { dest: .kube/config, content: "apiVersion: v1\nkind: Config\nclusters: []\ncontexts: []\nusers: []\n" }
+  loop_control:
+    label: "{{ item.dest }}"

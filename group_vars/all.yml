@@ -17,10 +17,15 @@ apt_packages:
   - build-essential   # gcc, g++, make, libc headers
   - clang             # LLVM C/C++ compiler
   - cmake             # cross-platform build system generator
+  - libssl-dev        # OpenSSL headers, needed by many Rust crates
   - lld               # fast LLVM linker
   - meson             # build system (Python-based)
   - ninja-build       # fast build backend for cmake/meson
+  - pkg-config        # finds system libraries for C and Rust builds
   - python3-dev       # Python headers for native extensions
+  - python3-venv      # python3 -m venv
+  - heaptrack         # heap memory profiler
+  - heaptrack-gui     # viewer for heaptrack recordings
   # cli
   - apache2-utils     # ab, htpasswd
   - bat               # cat with syntax highlight; binary is "batcat", symlinked to "bat" by the dotfiles role
@@ -32,8 +37,10 @@ apt_packages:
   - git               # version control
   - git-lfs           # git large file storage
   - htop              # process viewer
+  - jq                # JSON processor
   - mkcert            # local trusted TLS certificates
   - neovim            # editor
+  - ripgrep           # fast recursive grep written in Rust; binary is "rg"
   - tmux              # terminal multiplexer
   - tree              # directory tree listing
   - unzip             # needed for the bun archive
@@ -71,6 +78,11 @@ omz_plugins:
   - { name: zsh-completions, repo: "https://github.com/zsh-users/zsh-completions" }
   - { name: fzf-tab, repo: "https://github.com/Aloxaf/fzf-tab" }
   - { name: you-should-use, repo: "https://github.com/MichaelAquilina/zsh-you-should-use" }
+
+# Python tools, installed with uv.
+uv_tools:
+  - maturin   # builds Python packages written in Rust
+  - ty        # Python type checker
 
 # kubectl plugins, installed with krew.
 krew_plugins:

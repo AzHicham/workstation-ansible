@@ -62,3 +62,23 @@
     creates: "{{ ansible_facts['user_dir'] }}/.local/bin/zed"
   environment:
     SHELL: /usr/bin/zsh  # the installer only reads it to print a PATH hint
+
+- name: Python command line tools
+  ansible.builtin.command: "{{ ansible_facts['user_dir'] }}/.local/bin/uv tool install {{ item }}"
+  args:
+    creates: "{{ ansible_facts['user_dir'] }}/.local/bin/{{ item }}"
+  loop: "{{ uv_tools }}"
+
+# Used by the tmux-fpp plugin. No apt package.
+- name: PathPicker
+  ansible.builtin.git:
+    repo: https://github.com/facebook/PathPicker.git
+    dest: "{{ ansible_facts['user_dir'] }}/.local/share/PathPicker"
+    depth: 1
+    update: false
+
+- name: Link fpp
+  ansible.builtin.file:
+    src: "{{ ansible_facts['user_dir'] }}/.local/share/PathPicker/fpp"
+    dest: "{{ ansible_facts['user_dir'] }}/.local/bin/fpp"
+    state: link

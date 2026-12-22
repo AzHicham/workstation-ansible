@@ -52,14 +52,14 @@ install: `sudo cryptsetup luksChangeKey /dev/nvme0n1p3`. Wipe the seed stick aft
 | `docker` | Starts Docker and adds you to the `docker` group. |
 | `debs` | Installs k9s, GitKraken and the AWS VPN client from vendor `.deb` files. |
 | `snaps` | Installs the snap apps. |
-| `dotfiles` | Copies `.zshrc`, `.p10k.zsh`, `.tmux.conf` and the alacritty config. |
+| `dotfiles` | Copies `.zshrc`, `.p10k.zsh`, `.tmux.conf` and the alacritty config. Creates empty `~/.aws/config` and `~/.kube/config` if you have none. |
 | `fonts` | Installs the MesloLGS NF font files (alacritty and powerlevel10k need them). |
 | `shell` | Sets zsh as login shell, installs oh-my-zsh, powerlevel10k and plugins. |
 | `tmux` | Installs tpm and the plugins listed in `.tmux.conf`. |
-| `cli_tools` | Installs kubectl, helm, flux, sops and yq into `/usr/local/bin` from official releases. |
+| `cli_tools` | Installs kubectl, helm, flux, sops, yq, kubeconform and actionlint into `/usr/local/bin` from official releases. |
 | `luks_perf` | On an encrypted install, turns on TRIM and skips the dm-crypt work queues (faster on NVMe). |
 | `rust` | Installs the latest stable Rust with rustup, then cargo-binstall and the prebuilt cargo tools in `cargo_tools` (never compiled). |
-| `user_tools` | Installs uv, bun, Claude Code and Zed in your home directory. |
+| `user_tools` | Installs uv, bun, Claude Code, Zed, PathPicker (`fpp`) and the Python tools in `uv_tools` in your home directory. |
 | `krew` | Installs krew and the kubectl plugins in `krew_plugins` (`ctx`, `ns`, `stern`). |
 
 To add a package, edit `group_vars/all.yml` and run `make setup`.
