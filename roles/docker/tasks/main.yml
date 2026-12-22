@@ -1,0 +1,8 @@
+- name: Docker service
+  ansible.builtin.service: { name: docker, state: started, enabled: true }
+
+- name: Run docker without sudo (log out and in to apply)
+  ansible.builtin.user:
+    name: "{{ lookup('env', 'USER') }}"
+    groups: docker
+    append: true

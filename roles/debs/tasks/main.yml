@@ -1,0 +1,6 @@
+- name: Vendor .deb packages (no apt repo)
+  ansible.builtin.apt:
+    deb: "{{ item }}"
+    state: present
+    lock_timeout: 600
+  loop: "{{ deb_urls }}"

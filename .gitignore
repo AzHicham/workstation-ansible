@@ -1,0 +1,17 @@
+# scratch machine inventory, filter then move into roles/
+inventory/
+# never commit secrets
+*.key
+*.pem
+*.age
+.env
+.env.*
+vault-pass*
+secrets/
+*.retry
+
+# autoinstall: rendered seed holds secrets
+build/
+autoinstall/local.env
+*.iso
+*.qcow2

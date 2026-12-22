@@ -1,0 +1,16 @@
+[font]
+size = 12
+
+[font.normal]
+family = "MesloLGS NF"
+
+
+[keyboard]
+bindings = [
+{ key = "V", mods = "Control", action = "Paste" },
+{ key = "C", mods = "Control|Shift", action = "Copy" }
+]
+
+
+
+

@@ -1,0 +1,19 @@
+# MesloLGS NF: font used by alacritty and powerlevel10k. Files ship in this repo (Apache-2.0).
+- name: Font directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.local/share/fonts"
+    state: directory
+    mode: "0755"
+
+- name: MesloLGS NF font files
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ ansible_facts['user_dir'] }}/.local/share/fonts/{{ item | basename }}"
+    mode: "0644"
+  with_fileglob: "{{ role_path }}/files/*.ttf"
+  register: fonts_copied
+
+- name: Refresh font cache  # noqa: no-handler
+  ansible.builtin.command: fc-cache -f
+  when: fonts_copied is changed
+  changed_when: true

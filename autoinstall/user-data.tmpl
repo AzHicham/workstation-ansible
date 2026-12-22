@@ -1,0 +1,56 @@
+#cloud-config
+# Rendered by autoinstall/build-seed.py. Never commit the rendered file: it holds the LUKS passphrase.
+autoinstall:
+  version: 1
+  refresh-installer:
+    update: false
+  locale: en_US.UTF-8
+  keyboard:
+    layout: fr
+  timezone: @@TIMEZONE@@
+  identity:
+    hostname: @@HOSTNAME@@
+    username: @@USERNAME@@
+    password: @@PASSWORD_HASH@@
+  source:
+    id: ubuntu-desktop-minimal
+  drivers:
+    install: true
+  updates: security
+  # One disk: EFI partition, unencrypted /boot, and one LUKS partition holding ext4 "/".
+  # The ISO is on a different device, so this wipes only the disk below.
+  storage:
+    config:
+      - { type: disk, id: disk0, match: { path: "@@DISK@@" }, ptable: gpt, wipe: superblock-recursive, preserve: false }
+      - { type: partition, id: part-efi, device: disk0, size: 1G, flag: boot, grub_device: true }
+      - { type: format, id: fmt-efi, volume: part-efi, fstype: fat32 }
+      - { type: partition, id: part-boot, device: disk0, size: 2G }
+      - { type: format, id: fmt-boot, volume: part-boot, fstype: ext4 }
+      - { type: partition, id: part-root, device: disk0, size: -1 }
+      - { type: dm_crypt, id: crypt-root, volume: part-root, dm_name: cryptroot, key: @@LUKS_PASSPHRASE@@ }
+      - { type: format, id: fmt-root, volume: crypt-root, fstype: ext4 }
+      - { type: mount, id: mnt-root, device: fmt-root, path: / }
+      - { type: mount, id: mnt-boot, device: fmt-boot, path: /boot }
+      - { type: mount, id: mnt-efi, device: fmt-efi, path: /boot/efi }
+  # Keep /tmp on the disk, not in RAM (same as: systemctl mask tmp.mount).
+  late-commands:
+    - ln -sf /dev/null /target/etc/systemd/system/tmp.mount
+  # Cloud-init config for the installed system, applied on its first boot.
+  user-data:
+    write_files:
+      - path: /usr/local/sbin/workstation-firstboot
+        permissions: "0755"
+        encoding: b64
+        content: @@FIRSTBOOT_B64@@
+      - path: /etc/systemd/system/workstation-firstboot.service
+        permissions: "0644"
+        encoding: b64
+        content: @@SERVICE_B64@@
+      - path: /etc/workstation-firstboot.env
+        permissions: "0644"
+        content: |
+          WS_USER=@@USERNAME_RAW@@
+          WS_REPO=@@REPO_URL_RAW@@
+    runcmd:
+      - [systemctl, daemon-reload]
+      - [systemctl, enable, --now, --no-block, workstation-firstboot.service]

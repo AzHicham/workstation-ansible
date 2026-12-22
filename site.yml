@@ -1,0 +1,23 @@
+# System part runs as root (sudo), user part runs as you.
+- name: System (root)
+  hosts: localhost
+  become: true
+  roles:
+    - { role: tmp_on_disk, tags: [tmp_on_disk] }
+    - { role: apt_repos, tags: [apt_repos] }
+    - { role: packages, tags: [packages] }
+    - { role: docker, tags: [docker] }
+    - { role: luks_perf, tags: [luks_perf] }
+    - { role: debs, tags: [debs] }
+    - { role: cli_tools, tags: [cli_tools] }
+    - { role: snaps, tags: [snaps] }
+
+- name: User
+  hosts: localhost
+  roles:
+    - { role: fonts, tags: [fonts] }
+    - { role: dotfiles, tags: [dotfiles] }
+    - { role: shell, tags: [shell] }
+    - { role: tmux, tags: [tmux] }
+    - { role: rust, tags: [rust] }
+    - { role: user_tools, tags: [user_tools] }

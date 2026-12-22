@@ -1,0 +1,26 @@
+# Faster LUKS on NVMe: skip the dm-crypt work queues and allow TRIM.
+# Only acts when the installer created an encrypted root named "cryptroot".
+- name: Find crypttab
+  ansible.builtin.stat:
+    path: /etc/crypttab
+  register: luks_perf_file
+
+- name: Check for the encrypted root entry
+  ansible.builtin.command: grep -q '^cryptroot[[:space:]]' /etc/crypttab
+  register: luks_perf_entry
+  changed_when: false
+  failed_when: luks_perf_entry.rc > 1
+  when: luks_perf_file.stat.exists
+
+- name: Crypttab options for the encrypted root
+  community.general.crypttab:
+    name: cryptroot
+    opts: discard,no-read-workqueue,no-write-workqueue
+    state: opts_present
+  when: luks_perf_entry is not skipped and luks_perf_entry.rc == 0
+  register: luks_perf_result
+
+- name: Rebuild initramfs  # noqa: no-handler
+  ansible.builtin.command: update-initramfs -u -k all
+  when: luks_perf_result is changed
+  changed_when: true

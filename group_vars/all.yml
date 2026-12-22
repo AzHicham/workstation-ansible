@@ -1,0 +1,99 @@
+# Third-party apt repos. Keys are public and live in roles/apt_repos/files/keyrings/.
+# self_managed: the package rewrites its own repo file after install, so we only create it when missing.
+apt_repos:
+  - { name: docker, uris: "https://download.docker.com/linux/ubuntu", suites: "{{ ansible_facts['distribution_release'] }}", components: [stable], key: docker.asc }
+  - { name: bruno, uris: "https://debian.usebruno.com/", suites: bruno, components: [stable], key: bruno.gpg }
+  - { name: claude-desktop, uris: "https://pkg.claude-desktop-debian.dev", suites: stable, components: [main], key: claude-desktop.gpg }
+  - { name: google-chrome, uris: "https://dl.google.com/linux/chrome-stable/deb/", suites: stable, components: [main], key: google-chrome.gpg, arch: amd64, self_managed: true }
+  - { name: cursor, uris: "https://downloads.cursor.com/aptrepo", suites: stable, components: [main], key: cursor.gpg, self_managed: true }
+  - { name: slack, uris: "https://packagecloud.io/slacktechnologies/slack/debian/", suites: jessie, components: [main], key: slack.asc, arch: amd64 }
+  - { name: chatgpt, uris: "https://persistent.oaistatic.com/codex-app-prod/linux/deb", suites: stable, components: [main], key: chatgpt.gpg, arch: amd64 }
+
+# Everything below installs after the repos above.
+apt_packages:
+  # build tools
+  - autoconf          # generates configure scripts
+  - automake          # generates Makefile.in from Makefile.am
+  - build-essential   # gcc, g++, make, libc headers
+  - clang             # LLVM C/C++ compiler
+  - cmake             # cross-platform build system generator
+  - lld               # fast LLVM linker
+  - meson             # build system (Python-based)
+  - ninja-build       # fast build backend for cmake/meson
+  - python3-dev       # Python headers for native extensions
+  # cli
+  - apache2-utils     # ab, htpasswd
+  - bat               # cat with syntax highlight; binary is "batcat", symlinked to "bat" by the dotfiles role
+  - btop              # resource monitor (cpu, mem, disk, net)
+  - eza               # modern ls
+  - fd-find           # modern find; binary is "fdfind", symlinked to "fd" by the dotfiles role
+  - fzf               # fuzzy finder
+  - gh                # GitHub CLI
+  - git               # version control
+  - git-lfs           # git large file storage
+  - htop              # process viewer
+  - mkcert            # local trusted TLS certificates
+  - neovim            # editor
+  - tmux              # terminal multiplexer
+  - tree              # directory tree listing
+  - unzip             # needed for the bun archive
+  - zoxide            # smarter cd, used by .zshrc
+  - xclip             # clipboard access, used by tmux.conf and tmux-yank
+  - zsh               # shell
+  - awscli            # AWS command line
+  # terminal
+  - alacritty         # GPU terminal emulator
+  # third-party repos
+  - bruno             # API client (Postman alternative)
+  - chatgpt           # ChatGPT desktop app
+  - claude-desktop    # Claude desktop app
+  - containerd.io     # container runtime used by docker
+  - cursor            # AI code editor
+  - docker-buildx-plugin   # docker buildx
+  - docker-ce         # docker engine
+  - docker-ce-cli     # docker command line
+  - docker-compose-plugin  # docker compose v2
+  - google-chrome-stable   # Chrome browser
+  - slack-desktop     # Slack
+
+# No apt repo for these: installed from the vendor .deb.
+deb_urls:
+  - https://github.com/derailed/k9s/releases/latest/download/k9s_linux_amd64.deb
+  - https://release.gitkraken.com/linux/gitkraken-amd64.deb
+  - https://d20adtppz83p9s.cloudfront.net/GTK/latest/awsvpnclient_amd64.deb
+
+snaps: []
+snaps_classic: []
+
+omz_plugins:
+  - { name: zsh-autosuggestions, repo: "https://github.com/zsh-users/zsh-autosuggestions" }
+  - { name: zsh-syntax-highlighting, repo: "https://github.com/zsh-users/zsh-syntax-highlighting" }
+  - { name: zsh-completions, repo: "https://github.com/zsh-users/zsh-completions" }
+  - { name: fzf-tab, repo: "https://github.com/Aloxaf/fzf-tab" }
+  - { name: you-should-use, repo: "https://github.com/MichaelAquilina/zsh-you-should-use" }
+
+# Prebuilt binaries via cargo-binstall (never compiled from source).
+cargo_tools:
+  - cargo-about
+  - cargo-audit
+  - cargo-clean-all
+  - cargo-deny
+  - cargo-edit
+  - cargo-expand
+  - cargo-fuzz
+  - cargo-hack
+  - cargo-llvm-cov
+  - cargo-nextest
+  - cargo-public-api
+  - cargo-semver-checks
+  - cargo-sweep
+  - cargo-udeps
+  - cargo-vet
+  - cargo-xwin
+  - flamegraph
+  - prek
+  - sccache
+  - semantic-release-cargo
+  - sqlx-cli
+  - trunk
+  - wasm-bindgen-cli

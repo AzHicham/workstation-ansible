@@ -1,0 +1,82 @@
+# Official release binaries in /usr/local/bin. Installed when missing; checksums verified where the project publishes them.
+# (Not apt: Ubuntu's "yq" package is a different tool, and sops/kubectl are not in the archive.)
+
+- name: Kubectl latest stable version
+  ansible.builtin.uri:
+    url: https://dl.k8s.io/release/stable.txt
+    return_content: true
+  register: cli_tools_kubectl_version
+  check_mode: false
+
+- name: Kubectl
+  ansible.builtin.get_url:
+    url: "https://dl.k8s.io/release/{{ cli_tools_kubectl_version.content | trim }}/bin/linux/amd64/kubectl"
+    checksum: "sha256:https://dl.k8s.io/release/{{ cli_tools_kubectl_version.content | trim }}/bin/linux/amd64/kubectl.sha256"
+    dest: /usr/local/bin/kubectl
+    mode: "0755"
+
+- name: Helm latest release
+  ansible.builtin.uri:
+    url: https://api.github.com/repos/helm/helm/releases/latest
+    return_content: true
+  register: cli_tools_helm_release
+  check_mode: false
+
+- name: Helm archive
+  ansible.builtin.get_url:
+    url: "https://get.helm.sh/helm-{{ cli_tools_helm_release.json.tag_name }}-linux-amd64.tar.gz"
+    checksum: "sha256:https://get.helm.sh/helm-{{ cli_tools_helm_release.json.tag_name }}-linux-amd64.tar.gz.sha256sum"
+    dest: "/var/tmp/helm-{{ cli_tools_helm_release.json.tag_name }}-linux-amd64.tar.gz"
+    mode: "0644"
+
+- name: Helm
+  ansible.builtin.unarchive:
+    src: "/var/tmp/helm-{{ cli_tools_helm_release.json.tag_name }}-linux-amd64.tar.gz"
+    dest: /usr/local/bin
+    remote_src: true
+    include: [linux-amd64/helm]
+    extra_opts: [--strip-components=1]
+    creates: /usr/local/bin/helm
+
+- name: Flux latest release
+  ansible.builtin.uri:
+    url: https://api.github.com/repos/fluxcd/flux2/releases/latest
+    return_content: true
+  register: cli_tools_flux_release
+  check_mode: false
+
+- name: Flux archive
+  ansible.builtin.get_url:
+    url: "https://github.com/fluxcd/flux2/releases/download/{{ cli_tools_flux_release.json.tag_name }}/flux_{{ cli_tools_flux_release.json.tag_name | regex_replace('^v', '') }}_linux_amd64.tar.gz"
+    checksum: "sha256:https://github.com/fluxcd/flux2/releases/download/{{ cli_tools_flux_release.json.tag_name }}/flux_{{ cli_tools_flux_release.json.tag_name | regex_replace('^v', '') }}_checksums.txt"
+    dest: "/var/tmp/flux-{{ cli_tools_flux_release.json.tag_name }}-linux-amd64.tar.gz"
+    mode: "0644"
+
+- name: Flux
+  ansible.builtin.unarchive:
+    src: "/var/tmp/flux-{{ cli_tools_flux_release.json.tag_name }}-linux-amd64.tar.gz"
+    dest: /usr/local/bin
+    remote_src: true
+    include: [flux]
+    creates: /usr/local/bin/flux
+
+- name: Sops latest release
+  ansible.builtin.uri:
+    url: https://api.github.com/repos/getsops/sops/releases/latest
+    return_content: true
+  register: cli_tools_sops_release
+  check_mode: false
+
+- name: Sops
+  ansible.builtin.get_url:
+    url: "https://github.com/getsops/sops/releases/download/{{ cli_tools_sops_release.json.tag_name }}/sops-{{ cli_tools_sops_release.json.tag_name }}.linux.amd64"
+    checksum: "sha256:https://github.com/getsops/sops/releases/download/{{ cli_tools_sops_release.json.tag_name }}/sops-{{ cli_tools_sops_release.json.tag_name }}.checksums.txt"
+    dest: /usr/local/bin/sops
+    mode: "0755"
+
+# mikefarah/yq (the Go one). Its checksum file has a non-standard format, so no checksum here.
+- name: Yq
+  ansible.builtin.get_url:
+    url: https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+    dest: /usr/local/bin/yq
+    mode: "0755"

@@ -1,0 +1,13 @@
+- name: Tpm
+  ansible.builtin.git:
+    repo: https://github.com/tmux-plugins/tpm.git
+    dest: "{{ ansible_facts['user_dir'] }}/.tmux/plugins/tpm"
+    depth: 1
+    update: false
+
+- name: Tmux plugins listed in ~/.tmux.conf
+  ansible.builtin.command: "{{ ansible_facts['user_dir'] }}/.tmux/plugins/tpm/bin/install_plugins"
+  environment:
+    TMUX_PLUGIN_MANAGER_PATH: "{{ ansible_facts['user_dir'] }}/.tmux/plugins/"
+  args:
+    creates: "{{ ansible_facts['user_dir'] }}/.tmux/plugins/tmux-sensible"

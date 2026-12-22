@@ -1,0 +1,43 @@
+- name: Cache directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.cache"
+    state: directory
+    mode: "0755"
+
+# Only downloaded when missing (get_url default force: false).
+- name: Rustup installer
+  ansible.builtin.get_url:
+    url: https://sh.rustup.rs
+    dest: "{{ ansible_facts['user_dir'] }}/.cache/rustup-init.sh"
+    mode: "0700"
+
+- name: Latest stable Rust, nothing else
+  ansible.builtin.command: "{{ ansible_facts['user_dir'] }}/.cache/rustup-init.sh -y --default-toolchain stable --profile default --no-modify-path"
+  args:
+    creates: "{{ ansible_facts['user_dir'] }}/.cargo/bin/rustup"
+
+- name: Keep stable up to date
+  ansible.builtin.command: "{{ ansible_facts['user_dir'] }}/.cargo/bin/rustup update stable"
+  register: rust_rustup_update
+  changed_when: "'updated' in rust_rustup_update.stdout"
+
+- name: Cargo-binstall installer
+  ansible.builtin.get_url:
+    url: https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh
+    dest: "{{ ansible_facts['user_dir'] }}/.cache/install-cargo-binstall.sh"
+    mode: "0700"
+
+- name: Cargo-binstall
+  ansible.builtin.command: "{{ ansible_facts['user_dir'] }}/.cache/install-cargo-binstall.sh"
+  args:
+    creates: "{{ ansible_facts['user_dir'] }}/.cargo/bin/cargo-binstall"
+
+# Skips crates already installed at the latest version.
+- name: Cargo tools from prebuilt binaries
+  ansible.builtin.command: >-
+    {{ ansible_facts['user_dir'] }}/.cargo/bin/cargo-binstall --no-confirm --locked
+    --disable-strategies compile {{ cargo_tools | join(' ') }}
+  environment:
+    PATH: "{{ ansible_facts['user_dir'] }}/.cargo/bin:{{ ansible_env['PATH'] }}"
+  register: rust_binstall
+  changed_when: "'has been installed' in rust_binstall.stderr or 'has been installed' in rust_binstall.stdout"

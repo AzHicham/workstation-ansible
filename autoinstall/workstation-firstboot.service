@@ -1,0 +1,13 @@
+[Unit]
+Description=Apply workstation-ansible after the first boot
+After=network-online.target snapd.seeded.service
+Wants=network-online.target
+ConditionPathExists=!/var/lib/workstation-firstboot.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/workstation-firstboot
+TimeoutStartSec=3h
+
+[Install]
+WantedBy=multi-user.target

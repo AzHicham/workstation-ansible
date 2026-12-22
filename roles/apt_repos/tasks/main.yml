@@ -1,0 +1,38 @@
+- name: Keyring directory
+  ansible.builtin.file: { path: /etc/apt/keyrings, state: directory, mode: "0755" }
+
+- name: Public signing keys
+  ansible.builtin.copy:
+    src: "keyrings/{{ item.key }}"
+    dest: "/etc/apt/keyrings/{{ item.key }}"
+    mode: "0644"
+  loop: "{{ apt_repos }}"
+  loop_control: { label: "{{ item.name }}" }
+
+- name: Existing repo files
+  ansible.builtin.stat:
+    path: "/etc/apt/sources.list.d/{{ item.name }}.sources"
+  loop: "{{ apt_repos }}"
+  loop_control: { label: "{{ item.name }}" }
+  register: apt_repos_files
+
+- name: Repositories
+  ansible.builtin.deb822_repository:
+    name: "{{ item.0.name }}"
+    types: [deb]
+    uris: "{{ item.0.uris }}"
+    suites: "{{ item.0.suites }}"
+    components: "{{ item.0.components }}"
+    architectures: "{{ item.0.arch | default(omit) }}"
+    signed_by: "/etc/apt/keyrings/{{ item.0.key }}"
+    state: present
+  loop: "{{ apt_repos | zip(apt_repos_files.results) | list }}"
+  loop_control: { label: "{{ item.0.name }}" }
+  when: not (item.0.self_managed | default(false) and item.1.stat.exists)
+  register: apt_repos_result
+
+- name: Apt update  # noqa: no-handler
+  ansible.builtin.apt:
+    update_cache: true
+    lock_timeout: 600
+  when: apt_repos_result is changed

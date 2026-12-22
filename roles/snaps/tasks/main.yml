@@ -1,0 +1,8 @@
+# Last resort only: apt, vendor repo or official script come first. Lists are empty today.
+- name: Snaps
+  community.general.snap: { name: "{{ snaps }}" }
+  when: snaps | length > 0
+
+- name: Classic snaps
+  community.general.snap: { name: "{{ snaps_classic }}", classic: true }
+  when: snaps_classic | length > 0

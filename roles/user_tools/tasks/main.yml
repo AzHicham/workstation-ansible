@@ -1,0 +1,64 @@
+# Installed in your home directory, no sudo.
+
+- name: Directories
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/{{ item }}"
+    state: directory
+    mode: "0755"
+  loop: [.local/bin, .bun/bin, .cache]
+
+- name: Uv archive
+  ansible.builtin.get_url:
+    url: https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-unknown-linux-gnu.tar.gz
+    checksum: "sha256:https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-unknown-linux-gnu.tar.gz.sha256"
+    dest: "{{ ansible_facts['user_dir'] }}/.cache/uv-x86_64-unknown-linux-gnu.tar.gz"
+    mode: "0644"
+
+- name: Uv and uvx
+  ansible.builtin.unarchive:
+    src: "{{ ansible_facts['user_dir'] }}/.cache/uv-x86_64-unknown-linux-gnu.tar.gz"
+    dest: "{{ ansible_facts['user_dir'] }}/.local/bin"
+    remote_src: true
+    extra_opts: [--strip-components=1]
+    creates: "{{ ansible_facts['user_dir'] }}/.local/bin/uv"
+
+- name: Bun archive
+  ansible.builtin.get_url:
+    url: https://github.com/oven-sh/bun/releases/latest/download/bun-linux-x64.zip
+    checksum: "sha256:https://github.com/oven-sh/bun/releases/latest/download/SHASUMS256.txt"
+    dest: "{{ ansible_facts['user_dir'] }}/.cache/bun-linux-x64.zip"
+    mode: "0644"
+
+# BUN_INSTALL=~/.bun and ~/.bun/bin on PATH are already set in .zshrc.
+- name: Bun
+  ansible.builtin.unarchive:
+    src: "{{ ansible_facts['user_dir'] }}/.cache/bun-linux-x64.zip"
+    dest: "{{ ansible_facts['user_dir'] }}/.bun/bin"
+    remote_src: true
+    extra_opts: ["-j"]
+    creates: "{{ ansible_facts['user_dir'] }}/.bun/bin/bun"
+
+- name: Claude Code installer
+  ansible.builtin.get_url:
+    url: https://claude.ai/install.sh
+    dest: "{{ ansible_facts['user_dir'] }}/.cache/claude-install.sh"
+    mode: "0700"
+
+- name: Claude Code
+  ansible.builtin.command: "{{ ansible_facts['user_dir'] }}/.cache/claude-install.sh"
+  args:
+    creates: "{{ ansible_facts['user_dir'] }}/.local/bin/claude"
+
+# No apt repo or .deb exists for Zed: official script, installs to ~/.local/zed.app and links ~/.local/bin/zed.
+- name: Zed installer
+  ansible.builtin.get_url:
+    url: https://zed.dev/install.sh
+    dest: "{{ ansible_facts['user_dir'] }}/.cache/zed-install.sh"
+    mode: "0700"
+
+- name: Zed
+  ansible.builtin.command: "{{ ansible_facts['user_dir'] }}/.cache/zed-install.sh"
+  args:
+    creates: "{{ ansible_facts['user_dir'] }}/.local/bin/zed"
+  environment:
+    SHELL: /usr/bin/zsh  # the installer only reads it to print a PATH hint

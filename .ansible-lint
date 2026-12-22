@@ -1,0 +1,4 @@
+# git clones track the default branch on purpose (update: false keeps reruns stable).
+skip_list:
+  - latest[git]
+  - yaml[line-length]

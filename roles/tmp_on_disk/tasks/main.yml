@@ -1,0 +1,16 @@
+# Same as "systemctl mask tmp.mount": /tmp stays on the disk instead of in RAM (tmpfs).
+# Takes effect at the next boot.
+- name: Keep /tmp on disk (mask tmp.mount)
+  ansible.builtin.file:
+    src: /dev/null
+    dest: /etc/systemd/system/tmp.mount
+    state: link
+    force: true
+
+- name: /tmp permissions
+  ansible.builtin.file:
+    path: /tmp
+    state: directory
+    owner: root
+    group: root
+    mode: "1777"

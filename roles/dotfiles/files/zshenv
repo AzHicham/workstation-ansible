@@ -1,0 +1,13 @@
+export DOCKER_BUILDKIT=1
+
+export KUBECONFIG="$HOME/.kube/config"
+
+export FZF_ALT_C_OPTS="--preview 'tree -C {} | head -200'"
+export FZF_DEFAULT_OPTS='--no-height --no-reverse'
+
+export CLAUDE_CODE_EXECUTABLE="$HOME/.local/bin/claude"
+
+if [[ -r "$HOME/.cargo/env" ]]; then . "$HOME/.cargo/env"; fi
+
+# tokens and keys, mode 600, never in git
+if [[ -r "$HOME/.secrets.env" ]]; then . "$HOME/.secrets.env"; fi
