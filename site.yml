@@ -21,3 +21,4 @@
     - { role: tmux, tags: [tmux] }
     - { role: rust, tags: [rust] }
     - { role: user_tools, tags: [user_tools] }
+    - { role: krew, tags: [krew] }

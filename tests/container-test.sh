@@ -4,7 +4,7 @@ set -euo pipefail
 cd /work
 
 # docker, snaps and debs need systemd or snapd, which a container does not have.
-TAGS=tmp_on_disk,apt_repos,packages,cli_tools,fonts,dotfiles,shell,tmux,rust,user_tools
+TAGS=tmp_on_disk,apt_repos,packages,cli_tools,fonts,dotfiles,shell,tmux,rust,user_tools,krew
 ARGS=(site.yml --tags "$TAGS" -e 'deb_urls=[]')
 
 echo "== first run"
@@ -18,8 +18,8 @@ if ! grep -E 'localhost +:' /work/second-run.log | grep -q 'changed=0'; then
 fi
 
 echo "== smoke checks"
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.bun/bin:$PATH"
-for c in zsh tmux git kubectl helm flux sops yq alacritty bat fd zoxide zed slack prek cargo-nextest claude; do
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.bun/bin:$HOME/.krew/bin:$PATH"
+for c in zsh tmux git kubectl helm flux sops yq alacritty bat fd zoxide zed slack prek cargo-nextest claude kubectl-krew kubectl-ctx kubectl-ns kubectl-stern; do
   command -v "$c" >/dev/null || { echo "missing: $c" >&2; exit 1; }
 done
 rustc --version

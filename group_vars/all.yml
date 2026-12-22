@@ -72,6 +72,12 @@ omz_plugins:
   - { name: fzf-tab, repo: "https://github.com/Aloxaf/fzf-tab" }
   - { name: you-should-use, repo: "https://github.com/MichaelAquilina/zsh-you-should-use" }
 
+# kubectl plugins, installed with krew.
+krew_plugins:
+  - ctx     # switch cluster (kctx)
+  - ns      # switch namespace (kns)
+  - stern   # follow logs from several pods
+
 # Prebuilt binaries via cargo-binstall (never compiled from source).
 cargo_tools:
   - cargo-about

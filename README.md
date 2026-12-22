@@ -59,7 +59,8 @@ install: `sudo cryptsetup luksChangeKey /dev/nvme0n1p3`. Wipe the seed stick aft
 | `cli_tools` | Installs kubectl, helm, flux, sops and yq into `/usr/local/bin` from official releases. |
 | `luks_perf` | On an encrypted install, turns on TRIM and skips the dm-crypt work queues (faster on NVMe). |
 | `rust` | Installs the latest stable Rust with rustup, then cargo-binstall and the prebuilt cargo tools in `cargo_tools` (never compiled). |
-| `user_tools` | Installs uv and bun in your home directory. |
+| `user_tools` | Installs uv, bun, Claude Code and Zed in your home directory. |
+| `krew` | Installs krew and the kubectl plugins in `krew_plugins` (`ctx`, `ns`, `stern`). |
 
 To add a package, edit `group_vars/all.yml` and run `make setup`.
 
@@ -73,4 +74,4 @@ No secrets are stored here. The apt signing keys in `roles/apt_repos/files/keyri
 
 ## Not covered
 
-NVIDIA driver, krew, pnpm, VPN clients, Lens and local databases.
+NVIDIA driver, pnpm, VPN clients, Lens and local databases.
